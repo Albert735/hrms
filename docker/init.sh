@@ -3,6 +3,8 @@
 if [ -d "/home/frappe/frappe-bench/apps/frappe" ]; then
     echo "Bench already exists, skipping init"
     cd frappe-bench
+    # Publish the development server through Docker's forwarded port.
+    sed -i 's|^web: bench serve.*|web: bench serve --host 0.0.0.0 --port 8000|' ./Procfile
     bench start
 else
     echo "Creating new bench..."
@@ -23,6 +25,8 @@ bench set-redis-socketio-host redis://redis:6379
 # Remove redis, watch from Procfile
 sed -i '/redis/d' ./Procfile
 sed -i '/watch/d' ./Procfile
+# Make the development server reachable through Docker's forwarded port.
+sed -i 's|^web: bench serve.*|web: bench serve --host 0.0.0.0 --port 8000|' ./Procfile
 
 bench get-app erpnext
 bench get-app hrms
